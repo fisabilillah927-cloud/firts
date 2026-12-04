@@ -1,0 +1,3179 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QurbanKu - Tabungan Qurban Kambing & Sapi</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- Konfigurasi Tailwind Custom Colors & Fonts -->
+    <script>
+      if (typeof tailwind !== "undefined") {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['"Plus Jakarta Sans"', "sans-serif"],
+                arabic: ['"Amiri"', "serif"],
+              },
+              colors: {
+                emerald: {
+                  50: "#ecfdf5",
+                  100: "#d1fae5",
+                  200: "#a7f3d0",
+                  300: "#6ee7b7",
+                  400: "#34d399",
+                  500: "#10b981",
+                  600: "#059669",
+                  700: "#047857",
+                  800: "#065f46",
+                  900: "#064e3b",
+                  950: "#022c22",
+                },
+                gold: {
+                  50: "#fffbeb",
+                  100: "#fef3c7",
+                  200: "#fde68a",
+                  300: "#fcd34d",
+                  400: "#fbbf24",
+                  500: "#f59e0b",
+                  600: "#d97706",
+                  700: "#b45309",
+                },
+              },
+            },
+          },
+        };
+      }
+    </script>
+
+    <style>
+      .islamic-pattern {
+        background-color: #064e3b;
+        background-image:
+          radial-gradient(#10b981 0.75px, transparent 0.75px),
+          radial-gradient(#d97706 0.75px, #064e3b 0.75px);
+        background-size: 30px 30px;
+        background-position:
+          0 0,
+          15px 15px;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #059669;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #047857;
+      }
+
+      /* Tooltip Grafik Harga Saham */
+      .stock-tooltip {
+        position: absolute;
+        pointer-events: none;
+        background: rgba(6, 78, 59, 0.96);
+        color: #ffffff;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        box-shadow: 0 10px 25px rgba(2, 44, 34, 0.25);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        z-index: 20;
+        white-space: nowrap;
+        transition: opacity 0.1s ease;
+      }
+
+      @media print {
+        body {
+          background: white !important;
+          color: black !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .shadow-lg,
+        .shadow-md,
+        .shadow-xl {
+          box-shadow: none !important;
+          border: 1px solid #e2e8f0 !important;
+        }
+        header,
+        footer {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white"
+  >
+    <!-- ==================== TOAST & MODAL ==================== -->
+    <div
+      id="toast-container"
+      class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
+    ></div>
+
+    <!-- Modal Konfirmasi Kustom -->
+    <div
+      id="confirm-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all scale-95 opacity-0"
+        id="confirm-modal-box"
+      >
+        <div class="flex items-center gap-3 text-amber-600 mb-3">
+          <div
+            class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-lg"
+          >
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800" id="confirm-title">
+            Konfirmasi Tindakan
+          </h3>
+        </div>
+        <p
+          class="text-slate-600 text-sm mb-6 leading-relaxed"
+          id="confirm-message"
+        >
+          Apakah Anda yakin ingin melanjutkan tindakan ini?
+        </p>
+        <div class="flex justify-end gap-3">
+          <button
+            type="button"
+            id="confirm-cancel-btn"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            id="confirm-ok-btn"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition"
+          >
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Setor Cepat Peserta -->
+    <div
+      id="account-deposit-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"
+            >
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">
+                Catat Setoran Peserta
+              </h3>
+              <p
+                id="am-target-name"
+                class="text-xs font-semibold text-emerald-700"
+              >
+                -
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeAccountDepositModal()"
+            class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form onsubmit="submitAccountDepositModal(event)" class="space-y-4">
+          <input type="hidden" id="am-account-id" />
+          <div>
+            <label
+              for="am-amount"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >Nominal Setoran (Rp)</label
+            >
+            <div class="relative">
+              <span
+                class="absolute left-3.5 top-2.5 text-sm font-bold text-emerald-700"
+                >Rp</span
+              >
+              <input
+                type="number"
+                id="am-amount"
+                min="1000"
+                step="1000"
+                required
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              for="am-date"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >Tanggal Setoran</label
+            >
+            <input
+              type="date"
+              id="am-date"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label
+              for="am-method"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >Metode Pembayaran</label
+            >
+            <select
+              id="am-method"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="E-Wallet / QRIS">E-Wallet / QRIS</option>
+              <option value="Setor Tunai">Setor Tunai</option>
+            </select>
+          </div>
+          <div>
+            <label
+              for="am-note"
+              class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              >Catatan (Opsional)</label
+            >
+            <input
+              type="text"
+              id="am-note"
+              placeholder="Contoh: Setoran tabungan qurban"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onclick="closeAccountDepositModal()"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition"
+            >
+              Simpan Setoran
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header
+      class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-sm no-print"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 flex items-center justify-center text-gold-400 shadow-md"
+            >
+              <i class="fa-solid fa-kaaba text-lg"></i>
+            </div>
+            <div>
+              <span
+                class="font-extrabold text-xl tracking-tight text-emerald-900"
+                >Qurban<span class="text-gold-600">Ku</span></span
+              >
+              <span
+                class="hidden sm:inline-block text-[11px] font-medium bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full ml-2 border border-emerald-200"
+                >1448 H / 2027</span
+              >
+            </div>
+          </div>
+
+          <nav
+            class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600"
+          >
+            <a href="#pilih-hewan" class="hover:text-emerald-700 transition"
+              >Kambing & Sapi</a
+            >
+            <a
+              href="#kalkulator-section"
+              class="hover:text-emerald-700 transition"
+              >Kalkulator</a
+            >
+            <a
+              href="#tracker-tabungan"
+              class="hover:text-emerald-700 transition"
+              >Grafik & Setoran</a
+            >
+            <a
+              href="#tabungan-gabungan"
+              class="hover:text-emerald-700 transition"
+              >Daftar Tabungan</a
+            >
+            <a href="#panduan-qurban" class="hover:text-emerald-700 transition"
+              >Panduan</a
+            >
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="exportReport()"
+              title="Cetak atau Simpan PDF Laporan"
+              class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold border border-emerald-200 transition"
+            >
+              <i class="fa-solid fa-print text-emerald-600"></i>
+              <span class="hidden sm:inline">Laporan</span>
+            </button>
+            <button
+              type="button"
+              onclick="confirmResetDemo()"
+              title="Reset Data Demo"
+              class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs sm:text-sm font-semibold border border-slate-200 hover:border-rose-200 transition"
+            >
+              <i class="fa-solid fa-rotate-left"></i>
+              <span class="hidden lg:inline">Reset Demo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 1. HERO SECTION & COUNTDOWN IDUL ADHA ==================== -->
+    <section class="relative islamic-pattern text-white overflow-hidden">
+      <div
+        class="absolute inset-0 bg-gradient-to-br from-emerald-950/95 via-emerald-900/90 to-emerald-800/85"
+      ></div>
+      <div
+        class="absolute -top-24 -right-24 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+
+      <div
+        class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Kolom Kiri -->
+          <div class="lg:col-span-7 space-y-6">
+            <div
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-800/80 border border-emerald-600/50 text-gold-300 text-xs sm:text-sm font-medium"
+            >
+              <i class="fa-solid fa-moon"></i>
+              <span>Persiapan Ibadah Qurban Idul Adha 1448 H</span>
+            </div>
+
+            <div>
+              <p class="font-arabic text-2xl sm:text-3xl text-gold-400 mb-1">
+                بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
+              </p>
+              <h1
+                class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight"
+              >
+                Wujudkan Niat Suci
+                <span
+                  class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-300"
+                  >Berqurban Tahun Ini</span
+                >
+              </h1>
+              <p
+                class="mt-3 text-emerald-100/90 text-sm sm:text-base max-w-2xl leading-relaxed"
+              >
+                Kelola tabungan qurban <strong>Kambing</strong> dan
+                <strong>Sapi</strong> dalam satu tempat yang terintegrasi. Pantau
+                pertumbuhan saldo seperti grafik harga saham dan edit nama
+                peserta kapan saja.
+              </p>
+            </div>
+
+            <!-- Countdown Timer Box -->
+            <div
+              class="bg-emerald-950/70 backdrop-blur-md border border-emerald-700/60 rounded-2xl p-4 sm:p-5 max-w-xl"
+            >
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 mb-3"
+              >
+                <span
+                  class="text-xs font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5"
+                >
+                  <i class="fa-regular fa-calendar-check text-gold-400"></i>
+                  <span id="countdown-date-label"
+                    >Estimasi Idul Adha (17 Mei 2027)</span
+                  >
+                </span>
+                <div class="flex items-center gap-1.5 no-print">
+                  <label
+                    for="target-date-input"
+                    class="text-[11px] text-emerald-300"
+                    >Ubah Tgl:</label
+                  >
+                  <input
+                    type="date"
+                    id="target-date-input"
+                    value="2027-05-17"
+                    onchange="updateTargetDate(this.value)"
+                    class="bg-emerald-900 text-white text-xs rounded-lg px-2 py-1 border border-emerald-700 focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 sm:gap-4 text-center">
+                <div
+                  class="bg-emerald-900/90 border border-emerald-700/70 rounded-xl py-2.5 px-2"
+                >
+                  <span
+                    id="cd-days"
+                    class="block text-2xl sm:text-3xl font-extrabold text-gold-400"
+                    >000</span
+                  >
+                  <span
+                    class="text-[11px] sm:text-xs text-emerald-200 font-medium"
+                    >Hari</span
+                  >
+                </div>
+                <div
+                  class="bg-emerald-900/90 border border-emerald-700/70 rounded-xl py-2.5 px-2"
+                >
+                  <span
+                    id="cd-hours"
+                    class="block text-2xl sm:text-3xl font-extrabold text-white"
+                    >00</span
+                  >
+                  <span
+                    class="text-[11px] sm:text-xs text-emerald-200 font-medium"
+                    >Jam</span
+                  >
+                </div>
+                <div
+                  class="bg-emerald-900/90 border border-emerald-700/70 rounded-xl py-2.5 px-2"
+                >
+                  <span
+                    id="cd-minutes"
+                    class="block text-2xl sm:text-3xl font-extrabold text-white"
+                    >00</span
+                  >
+                  <span
+                    class="text-[11px] sm:text-xs text-emerald-200 font-medium"
+                    >Menit</span
+                  >
+                </div>
+                <div
+                  class="bg-emerald-900/90 border border-emerald-700/70 rounded-xl py-2.5 px-2"
+                >
+                  <span
+                    id="cd-seconds"
+                    class="block text-2xl sm:text-3xl font-extrabold text-emerald-300"
+                    >00</span
+                  >
+                  <span
+                    class="text-[11px] sm:text-xs text-emerald-200 font-medium"
+                    >Detik</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Kartu Ringkasan Gabungan (Kambing + Sapi) -->
+          <div class="lg:col-span-5">
+            <div
+              class="bg-white text-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-gold-400/50 relative overflow-hidden"
+            >
+              <div
+                class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-gold-100 to-transparent rounded-bl-full opacity-70 pointer-events-none"
+              ></div>
+
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <span
+                    class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg"
+                    >Tabungan Gabungan</span
+                  >
+                  <h2 class="text-lg font-bold text-slate-900 mt-2">
+                    Kambing & Sapi Terpadu
+                  </h2>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-2xl bg-gold-100 text-gold-600 flex items-center justify-center text-2xl shadow-inner"
+                >
+                  <i class="fa-solid fa-layer-group"></i>
+                </div>
+              </div>
+
+              <div class="my-4">
+                <p class="text-xs text-slate-500 font-medium">
+                  Total Dana Terkumpul (Kambing + Sapi)
+                </p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span
+                    id="hero-total-saved"
+                    class="text-3xl sm:text-4xl font-extrabold text-emerald-800 tracking-tight"
+                    >Rp 0</span
+                  >
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  dari total target gabungan
+                  <span
+                    id="hero-target-price"
+                    class="font-bold text-slate-700"
+                    >Rp 0</span
+                  >
+                </p>
+              </div>
+
+              <!-- Rincian Singkat Kambing vs Sapi -->
+              <div class="grid grid-cols-2 gap-2.5 mb-4 text-xs">
+                <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-2.5">
+                  <span class="text-slate-500 font-semibold block">🐐 Kambing (<span id="hero-kambing-count">0</span>)</span>
+                  <strong id="hero-kambing-total" class="text-emerald-800 text-sm">Rp 0</strong>
+                </div>
+                <div class="bg-gold-50/80 border border-gold-200/80 rounded-xl p-2.5">
+                  <span class="text-slate-500 font-semibold block">🐄 Sapi (<span id="hero-sapi-count">0</span>)</span>
+                  <strong id="hero-sapi-total" class="text-gold-700 text-sm">Rp 0</strong>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="space-y-2 mb-5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span class="text-emerald-700" id="hero-progress-pct"
+                    >0% Tercapai</span
+                  >
+                  <span class="text-amber-600" id="hero-remaining-text"
+                    >Kurang Rp 0</span
+                  >
+                </div>
+                <div
+                  class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200"
+                >
+                  <div
+                    id="hero-progress-bar"
+                    class="h-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-gold-500 rounded-full transition-all duration-700 ease-out"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="flex gap-3 no-print">
+                <a
+                  href="#form-setoran-card"
+                  onclick="focusDepositInput()"
+                  class="flex-1 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-bold py-3 px-4 rounded-xl text-sm text-center shadow-md shadow-emerald-900/20 transition flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-circle-plus text-gold-400"></i>
+                  Catat Setoran
+                </a>
+                <a
+                  href="#tabungan-gabungan"
+                  class="px-4 py-3 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 font-bold text-sm border border-gold-200 transition flex items-center justify-center gap-1.5"
+                >
+                  <i class="fa-solid fa-users"></i>
+                  <span>Peserta</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+      <!-- ==================== 2. PILIHAN & HARGA STANDAR HEWAN (HANYA KAMBING & SAPI) ==================== -->
+      <section id="pilih-hewan" class="scroll-mt-20">
+        <div
+          class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2"
+        >
+          <div>
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-gold-600"
+              >Langkah 1 • Pilihan Hewan Qurban</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+              Pilihan Hewan: Kambing & Sapi
+            </h2>
+          </div>
+          <p class="text-sm text-slate-500">
+            Atur patokan harga <strong>Kambing</strong> atau
+            <strong>Sapi</strong> (klik <strong>Ubah Nominal</strong> untuk menyesuaikan harga).
+          </p>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-6"
+          id="animal-cards-container"
+        ></div>
+      </section>
+
+      <!-- ==================== 3. KALKULATOR & PERENCANA SETORAN OTOMATIS ==================== -->
+      <section id="kalkulator-section" class="scroll-mt-20">
+        <div
+          class="bg-gradient-to-br from-emerald-900 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden"
+        >
+          <div
+            class="absolute right-0 top-0 opacity-10 text-9xl pointer-events-none -mr-6 -mt-6"
+          >
+            <i class="fa-solid fa-mosque"></i>
+          </div>
+
+          <div class="relative z-10">
+            <div
+              class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-emerald-800"
+            >
+              <div>
+                <span
+                  class="text-xs font-bold uppercase tracking-wider text-gold-400"
+                  >Langkah 2 • Strategi Menabung Gabungan</span
+                >
+                <h2 class="text-2xl font-extrabold mt-1">
+                  Rencana Setoran Otomatis Menuju Idul Adha
+                </h2>
+                <p class="text-sm text-emerald-200 mt-1">
+                  Dihitung dari total sisa kekurangan tabungan gabungan (<span
+                    id="calc-remaining-label"
+                    class="font-bold text-white"
+                    >Rp 0</span
+                  >) dibagi sisa waktu (<span
+                    id="calc-days-left-label"
+                    class="font-bold text-gold-300"
+                    >0 hari</span
+                  >).
+                </p>
+              </div>
+              <div
+                class="bg-emerald-800/80 border border-emerald-700 px-4 py-2.5 rounded-2xl text-xs"
+              >
+                <span class="text-emerald-300 block">Status Gabungan:</span>
+                <span
+                  id="calc-status-badge"
+                  class="font-bold text-sm text-gold-400"
+                  >Sedang Berjalan</span
+                >
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+              <!-- Harian -->
+              <div
+                class="bg-white/10 backdrop-blur-sm border border-emerald-700/70 rounded-2xl p-5 hover:bg-white/15 transition"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="text-xs font-bold uppercase tracking-wider text-emerald-300"
+                    >Opsi 1 • Setoran Harian</span
+                  >
+                  <span
+                    class="w-8 h-8 rounded-lg bg-emerald-800 text-gold-400 flex items-center justify-center text-sm"
+                  >
+                    <i class="fa-solid fa-sun"></i>
+                  </span>
+                </div>
+                <div
+                  class="text-2xl sm:text-3xl font-extrabold text-white"
+                  id="plan-daily"
+                >
+                  Rp 0
+                </div>
+                <p class="text-xs text-emerald-200 mt-1.5">
+                  Per hari selama
+                  <span id="plan-days-count" class="font-semibold text-white"
+                    >0</span
+                  >
+                  hari ke depan
+                </p>
+                <button
+                  type="button"
+                  onclick="quickFillDeposit('daily')"
+                  class="mt-4 w-full py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-xs font-semibold text-white border border-emerald-600 transition no-print"
+                >
+                  Gunakan Nominal Ini
+                </button>
+              </div>
+
+              <!-- Mingguan -->
+              <div
+                class="bg-white/10 backdrop-blur-sm border-2 border-gold-400/70 rounded-2xl p-5 relative hover:bg-white/15 transition"
+              >
+                <span
+                  class="absolute -top-3 right-4 bg-gold-500 text-emerald-950 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full"
+                  >Paling Populer</span
+                >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="text-xs font-bold uppercase tracking-wider text-gold-300"
+                    >Opsi 2 • Setoran Mingguan</span
+                  >
+                  <span
+                    class="w-8 h-8 rounded-lg bg-gold-500/20 text-gold-400 flex items-center justify-center text-sm"
+                  >
+                    <i class="fa-solid fa-calendar-week"></i>
+                  </span>
+                </div>
+                <div
+                  class="text-2xl sm:text-3xl font-extrabold text-gold-400"
+                  id="plan-weekly"
+                >
+                  Rp 0
+                </div>
+                <p class="text-xs text-emerald-200 mt-1.5">
+                  Per pekan (tiap Jumat) selama
+                  <span id="plan-weeks-count" class="font-semibold text-white"
+                    >0</span
+                  >
+                  pekan
+                </p>
+                <button
+                  type="button"
+                  onclick="quickFillDeposit('weekly')"
+                  class="mt-4 w-full py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs font-bold text-emerald-950 transition shadow-sm no-print"
+                >
+                  Gunakan Nominal Ini
+                </button>
+              </div>
+
+              <!-- Bulanan -->
+              <div
+                class="bg-white/10 backdrop-blur-sm border border-emerald-700/70 rounded-2xl p-5 hover:bg-white/15 transition"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="text-xs font-bold uppercase tracking-wider text-emerald-300"
+                    >Opsi 3 • Setoran Bulanan</span
+                  >
+                  <span
+                    class="w-8 h-8 rounded-lg bg-emerald-800 text-gold-400 flex items-center justify-center text-sm"
+                  >
+                    <i class="fa-solid fa-calendar-days"></i>
+                  </span>
+                </div>
+                <div
+                  class="text-2xl sm:text-3xl font-extrabold text-white"
+                  id="plan-monthly"
+                >
+                  Rp 0
+                </div>
+                <p class="text-xs text-emerald-200 mt-1.5">
+                  Per bulan (saat gajian) selama
+                  <span id="plan-months-count" class="font-semibold text-white"
+                    >0</span
+                  >
+                  bulan
+                </p>
+                <button
+                  type="button"
+                  onclick="quickFillDeposit('monthly')"
+                  class="mt-4 w-full py-2 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-xs font-semibold text-white border border-emerald-600 transition no-print"
+                >
+                  Gunakan Nominal Ini
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. GRAFIK ALA HARGA SAHAM & FORM SETORAN ==================== -->
+      <section id="tracker-tabungan" class="scroll-mt-20 space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600"
+            >Langkah 3 • Catat & Pantau Pergerakan</span
+          >
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            Grafik Saldo & Riwayat Setoran
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Kolom Kiri (5 Kolom): Form Tambah Setoran -->
+          <div class="lg:col-span-5 space-y-6 no-print" id="form-setoran-card">
+            <div
+              class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80"
+            >
+              <div class="flex items-center gap-3 mb-5">
+                <div
+                  class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"
+                >
+                  <i class="fa-solid fa-piggy-bank"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900">
+                    Tambah Setoran Baru
+                  </h3>
+                  <p class="text-xs text-slate-500">
+                    Masuk ke grafik gabungan & saldo peserta
+                  </p>
+                </div>
+              </div>
+
+              <!-- Kartu Rekening BSI -->
+              <div
+                class="mb-5 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-gold-50/60 border border-emerald-200/90"
+              >
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span
+                    class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-building-columns text-gold-600"></i>
+                    Rekening Tujuan Transfer
+                  </span>
+                  <span
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200"
+                    >BSI (Kode: 451)</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between gap-2 bg-white/90 px-3.5 py-2.5 rounded-xl border border-emerald-100"
+                >
+                  <div>
+                    <p
+                      id="bank-account-number"
+                      class="font-mono font-extrabold text-base sm:text-lg text-slate-900 tracking-wide"
+                    >
+                      7123456789
+                    </p>
+                    <p class="text-xs text-slate-600 font-medium">
+                      a.n.
+                      <strong class="text-emerald-900">Panitia QurbanKu</strong>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="copyBankAccount()"
+                    class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm"
+                  >
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Salin</span>
+                  </button>
+                </div>
+              </div>
+
+              <form
+                id="deposit-form"
+                onsubmit="handleAddDeposit(event)"
+                class="space-y-4"
+              >
+                <div>
+                  <label
+                    for="deposit-account-link"
+                    class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                  >
+                    Pilih Peserta Tabungan
+                  </label>
+                  <select
+                    id="deposit-account-link"
+                    onchange="handleAccountLinkSelect(this.value)"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    <option value="">— Isi Nama Manual / Baru —</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      for="deposit-sender"
+                      class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                    >
+                      Nama Penyetor <span class="text-rose-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="deposit-sender"
+                      required
+                      placeholder="Nama lengkap"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="deposit-animal-type"
+                      class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                    >
+                      Jenis Hewan
+                    </label>
+                    <select
+                      id="deposit-animal-type"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      <option value="kambing">🐐 Kambing</option>
+                      <option value="sapi">🐄 Sapi</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    for="deposit-amount"
+                    class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                    >Nominal Setoran (Rp)
+                    <span class="text-rose-600">*</span></label
+                  >
+                  <div class="relative">
+                    <span
+                      class="absolute left-4 top-3 text-sm font-bold text-emerald-700"
+                      >Rp</span
+                    >
+                    <input
+                      type="number"
+                      id="deposit-amount"
+                      required
+                      min="1000"
+                      step="1000"
+                      placeholder="Contoh: 250000"
+                      class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button
+                      type="button"
+                      onclick="setDepositAmount(50000)"
+                      class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-semibold transition"
+                    >
+                      +50rb
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setDepositAmount(100000)"
+                      class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-semibold transition"
+                    >
+                      +100rb
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setDepositAmount(250000)"
+                      class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-semibold transition"
+                    >
+                      +250rb
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setDepositAmount(500000)"
+                      class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-semibold transition"
+                    >
+                      +500rb
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      for="deposit-date"
+                      class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                      >Tanggal Setoran</label
+                    >
+                    <input
+                      type="date"
+                      id="deposit-date"
+                      required
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="deposit-method"
+                      class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                      >Metode</label
+                    >
+                    <select
+                      id="deposit-method"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      <option value="Transfer Bank">Transfer Bank</option>
+                      <option value="E-Wallet / QRIS">E-Wallet / QRIS</option>
+                      <option value="Setor Tunai">Setor Tunai</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    for="deposit-note"
+                    class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                    >Catatan (Opsional)</label
+                  >
+                  <input
+                    type="text"
+                    id="deposit-note"
+                    placeholder="Misal: Setoran rutin bulan ini"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/15 transition flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-check-circle text-gold-400"></i>
+                  Simpan Setoran Qurban
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan (7 Kolom): Grafik Line Harga Saham & Riwayat -->
+          <div class="lg:col-span-7 space-y-6">
+            <!-- Grafik Harga Saham (Line Chart) -->
+            <div
+              class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80"
+            >
+              <div
+                class="flex flex-wrap items-start justify-between gap-3 mb-3"
+              >
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800"
+                      >QRBN • IDX</span
+                    >
+                    <h3 class="font-bold text-base text-slate-700">
+                      Indeks Akumulasi Tabungan Qurban
+                    </h3>
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-2.5 mt-1.5">
+                    <span
+                      id="stock-current-value"
+                      class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+                      >Rp 0</span
+                    >
+                    <span
+                      id="stock-change-badge"
+                      class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    >
+                      ▲ +Rp 0 (0%)
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Filter Grafik Line (Semua / Kambing / Sapi) -->
+                <div class="flex flex-wrap items-center gap-1.5 no-print">
+                  <div
+                    class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200"
+                  >
+                    <button
+                      type="button"
+                      onclick="setChartAnimalFilter('all')"
+                      id="chart-filter-all"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white transition"
+                    >
+                      Gabungan
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setChartAnimalFilter('kambing')"
+                      id="chart-filter-kambing"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 transition"
+                    >
+                      Kambing
+                    </button>
+                    <button
+                      type="button"
+                      onclick="setChartAnimalFilter('sapi')"
+                      id="chart-filter-sapi"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 transition"
+                    >
+                      Sapi
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kontainer Grafik Line Ala Saham -->
+              <div
+                id="chart-container"
+                style="height: 265px; min-height: 265px; width: 100%; position: relative;"
+              ></div>
+            </div>
+
+            <!-- Riwayat Transaksi Setoran -->
+            <div
+              class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80"
+            >
+              <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4"
+              >
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900">
+                    Riwayat Setoran (<span id="tx-count">0</span>)
+                  </h3>
+                  <p class="text-xs text-slate-500">
+                    Klik ikon pensil pada baris untuk mengedit nama penyetor
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                  <div class="relative">
+                    <i
+                      class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-2.5"
+                    ></i>
+                    <input
+                      type="text"
+                      id="search-sender"
+                      oninput="renderTransactions()"
+                      placeholder="Cari nama penyetor..."
+                      class="text-xs font-medium border border-slate-200 rounded-xl pl-8 pr-3 py-2 bg-slate-50 text-slate-700 focus:outline-none focus:border-emerald-600 w-36 sm:w-40"
+                    />
+                  </div>
+                  <select
+                    id="filter-tx-animal"
+                    onchange="renderTransactions()"
+                    class="text-xs font-semibold border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50 text-slate-700 focus:outline-none focus:border-emerald-600"
+                  >
+                    <option value="ALL">Semua Hewan</option>
+                    <option value="kambing">Kambing</option>
+                    <option value="sapi">Sapi</option>
+                  </select>
+                  <select
+                    id="filter-method"
+                    onchange="renderTransactions()"
+                    class="text-xs font-semibold border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50 text-slate-700 focus:outline-none focus:border-emerald-600"
+                  >
+                    <option value="ALL">Semua Metode</option>
+                    <option value="Transfer Bank">Transfer Bank</option>
+                    <option value="E-Wallet / QRIS">E-Wallet / QRIS</option>
+                    <option value="Setor Tunai">Setor Tunai</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-80 overflow-y-auto pr-1">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr
+                      class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400"
+                    >
+                      <th class="py-2.5 px-3">Tanggal</th>
+                      <th class="py-2.5 px-3">Nama Penyetor</th>
+                      <th class="py-2.5 px-3">Hewan & Catatan</th>
+                      <th class="py-2.5 px-3 text-right">Nominal</th>
+                      <th class="py-2.5 px-2 text-center no-print">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="transaction-list-body"
+                    class="divide-y divide-slate-100 text-sm"
+                  ></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. DAFTAR TABUNGAN GABUNGAN (KAMBING & SAPI) ==================== -->
+      <section id="tabungan-gabungan" class="scroll-mt-20">
+        <div
+          class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80"
+        >
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100"
+          >
+            <div>
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 mb-2"
+              >
+                <i class="fa-solid fa-users"></i>
+                <span>Tabungan Qurban Terpadu</span>
+              </div>
+              <h2 class="text-2xl font-extrabold text-slate-900">
+                Daftar Tabungan Gabungan (Kambing & Sapi)
+              </h2>
+              <p class="text-sm text-slate-500 mt-1">
+                Semua peserta tabungan <strong>Kambing</strong> maupun
+                <strong>Sapi</strong> dikelola bersama. Klik ikon pensil
+                <i class="fa-solid fa-pen text-emerald-700"></i> untuk mengedit nama peserta.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div
+                class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 text-center"
+              >
+                <span class="block text-[11px] font-bold text-emerald-700 uppercase"
+                  >Peserta Kambing</span
+                >
+                <span
+                  id="summary-kambing-badge"
+                  class="text-base font-extrabold text-emerald-900"
+                  >0 Orang</span
+                >
+              </div>
+              <div
+                class="bg-gold-50 border border-gold-200 rounded-2xl px-4 py-2.5 text-center"
+              >
+                <span class="block text-[11px] font-bold text-gold-700 uppercase"
+                  >Patungan Sapi</span
+                >
+                <span
+                  id="summary-sapi-badge"
+                  class="text-base font-extrabold text-gold-700"
+                  >0 / 7 Slot</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar Gabungan -->
+          <div
+            class="my-6 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-5"
+          >
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+              <span class="text-sm font-bold text-emerald-900">
+                Total Progres Gabungan (<span id="combined-lunas-count">0</span>/<span id="combined-total-count">0</span> Peserta Lunas)
+              </span>
+              <span class="text-sm font-extrabold text-emerald-800">
+                Terkumpul: <span id="combined-collected-total">Rp 0</span> /
+                <span id="combined-target-total">Rp 0</span>
+              </span>
+            </div>
+            <div
+              class="w-full h-3.5 bg-white rounded-full overflow-hidden p-0.5 border border-emerald-200"
+            >
+              <div
+                id="combined-progress-bar"
+                class="h-full bg-gradient-to-r from-emerald-600 to-gold-500 rounded-full transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Form Tambah Peserta (Hanya Kambing / Sapi) -->
+          <div
+            class="mb-6 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 no-print"
+          >
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-emerald-700"></i>
+              Tambah Peserta Tabungan Qurban
+            </h3>
+            <form
+              onsubmit="handleAddAccount(event)"
+              class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+            >
+              <div class="sm:col-span-4">
+                <label
+                  for="acc-name"
+                  class="block text-xs font-bold text-slate-700 mb-1"
+                  >Nama Peserta / Shohibul Qurban</label
+                >
+                <input
+                  type="text"
+                  id="acc-name"
+                  required
+                  placeholder="Contoh: Ahmad Fauzi"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <label
+                  for="acc-animal"
+                  class="block text-xs font-bold text-slate-700 mb-1"
+                  >Pilihan Hewan</label
+                >
+                <select
+                  id="acc-animal"
+                  onchange="syncNewAccountPrice(this.value)"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold focus:outline-none focus:border-emerald-600"
+                >
+                  <option value="kambing">🐐 Kambing</option>
+                  <option value="sapi">🐄 Sapi</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label
+                  for="acc-target"
+                  class="block text-xs font-bold text-slate-700 mb-1"
+                  >Target (Rp)</label
+                >
+                <input
+                  type="number"
+                  id="acc-target"
+                  required
+                  min="100000"
+                  step="50000"
+                  value="2900000"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                  Tambah Peserta
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter Tabs Daftar Peserta -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button
+                type="button"
+                onclick="setListAnimalFilter('all')"
+                id="list-filter-all"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition"
+              >
+                Semua (<span id="count-all">0</span>)
+              </button>
+              <button
+                type="button"
+                onclick="setListAnimalFilter('kambing')"
+                id="list-filter-kambing"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 transition"
+              >
+                🐐 Kambing (<span id="count-kambing">0</span>)
+              </button>
+              <button
+                type="button"
+                onclick="setListAnimalFilter('sapi')"
+                id="list-filter-sapi"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 transition"
+              >
+                🐄 Sapi (<span id="count-sapi">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid Kartu Peserta Gabungan -->
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+            id="accounts-grid"
+          ></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. PANDUAN & EDUKASI SINGKAT QURBAN ==================== -->
+      <section id="panduan-qurban" class="scroll-mt-20">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-600"
+            >Bekal Ilmu Ibadah</span
+          >
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            Panduan & Edukasi Seputar Qurban
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div
+            class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:border-emerald-300 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-4"
+            >
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-3">
+              Syarat Sah Hewan Qurban
+            </h3>
+            <ul class="space-y-2.5 text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <i
+                  class="fa-solid fa-circle-check text-emerald-600 mt-1 text-xs"
+                ></i>
+                <span
+                  ><strong>Hewan Ternak:</strong> Kambing (untuk 1 orang) atau
+                  Sapi (untuk 1 orang atau patungan 7 orang).</span
+                >
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i
+                  class="fa-solid fa-circle-check text-emerald-600 mt-1 text-xs"
+                ></i>
+                <span
+                  ><strong>Cukup Umur (Musinnah):</strong> Kambing min. 1 tahun,
+                  Sapi min. 2 tahun.</span
+                >
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i
+                  class="fa-solid fa-circle-check text-emerald-600 mt-1 text-xs"
+                ></i>
+                <span
+                  ><strong>Sehat & Tidak Cacat:</strong> Tidak buta sebelah,
+                  tidak sakit parah, tidak pincang, dan tidak terlalu kurus.</span
+                >
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i
+                  class="fa-solid fa-circle-check text-emerald-600 mt-1 text-xs"
+                ></i>
+                <span
+                  ><strong>Waktu Penyembelihan:</strong> 10 Dzulhijjah setelah
+                  shalat Id hingga terbenam matahari 13 Dzulhijjah.</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div
+            class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:border-gold-300 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center text-xl mb-4"
+            >
+              <i class="fa-solid fa-star-and-crescent"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-3">
+              Keutamaan Ibadah Qurban
+            </h3>
+            <div
+              class="bg-emerald-50/80 border-l-4 border-emerald-600 p-3.5 rounded-r-xl mb-3"
+            >
+              <p
+                class="font-arabic text-right text-lg text-emerald-950 leading-loose"
+              >
+                فَصَلِّ لِرَبِّكَ وَانْحَرْ
+              </p>
+              <p class="text-xs italic text-slate-700 mt-1">
+                "Maka dirikanlah shalat karena Tuhanmu; dan berqurbanlah." (QS.
+                Al-Kautsar: 2)
+              </p>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-heart text-gold-500 mt-1 text-xs"></i>
+                <span
+                  >Amalan yang paling dicintai Allah pada Hari Raya Idul
+                  Adha.</span
+                >
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-heart text-gold-500 mt-1 text-xs"></i>
+                <span
+                  >Setiap helai bulu hewan qurban bernilai kebaikan di sisi
+                  Allah SWT.</span
+                >
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-heart text-gold-500 mt-1 text-xs"></i>
+                <span
+                  >Meneladani ketaatan Nabi Ibrahim AS dan keikhlasan Nabi
+                  Ismail AS.</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div
+            class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 hover:border-emerald-300 transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-4"
+            >
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-3">
+              Tips Konsisten Nabung Qurban
+            </h3>
+            <div class="space-y-3 text-sm text-slate-600">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <h4
+                  class="font-bold text-xs uppercase tracking-wider text-emerald-700"
+                >
+                  1. Pisahkan Dana Khusus
+                </h4>
+                <p class="text-xs mt-1">
+                  Catat rutin setiap setoran Kambing maupun Sapi agar target
+                  terpantau jelas.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <h4
+                  class="font-bold text-xs uppercase tracking-wider text-emerald-700"
+                >
+                  2. Sisihkan di Awal Gajian
+                </h4>
+                <p class="text-xs mt-1">
+                  Gunakan angka rekomendasi mingguan atau bulanan pada kalkulator
+                  di atas.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <h4
+                  class="font-bold text-xs uppercase tracking-wider text-emerald-700"
+                >
+                  3. Patungan Keluarga (Sapi 1/7)
+                </h4>
+                <p class="text-xs mt-1">
+                  Ajak keluarga menabung bersama dalam satu daftar agar terasa
+                  lebih ringan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer
+      class="bg-emerald-950 text-emerald-200 border-t border-emerald-900 mt-16 no-print"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-kaaba text-gold-400 text-xl"></i>
+          <span class="font-bold text-white text-lg"
+            >Qurban<span class="text-gold-400">Ku</span></span
+          >
+          <span class="text-xs text-emerald-400 ml-2"
+            >• Tabungan Qurban Kambing & Sapi</span
+          >
+        </div>
+        <p class="text-xs text-emerald-400 text-center sm:text-right">
+          Semoga Allah menerima niat & amal ibadah qurban kita semua. Aamiin.
+        </p>
+      </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+      // ==================== 1. DATA MASTER & KONFIGURASI AWAL ====================
+      const STORAGE_KEY = "qurbanku_app_data_v4";
+
+      // Pilihan hewan hanya Kambing dan Sapi
+      const ANIMAL_OPTIONS = [
+        {
+          id: "kambing",
+          name: "Kambing",
+          defaultPrice: 2900000,
+          weight: "Estimasi bobot ± 26 - 30 kg",
+          icon: "fa-award",
+          emoji: "🐐",
+          badge: "1 Shohibul Qurban",
+          desc: "Untuk 1 orang shohibul qurban. Sehat, tidak cacat, dan cukup umur sesuai syariat (minimal 1 tahun).",
+        },
+        {
+          id: "sapi",
+          name: "Sapi",
+          defaultPrice: 3000000,
+          weight: "Patungan 1/7 (± 250 - 300 kg per ekor)",
+          icon: "fa-cow",
+          emoji: "🐄",
+          badge: "Patungan 1/7 atau Mandiri",
+          desc: "Iuran per bagian (1/7 ekor sapi) sehat & cukup umur (minimal 2 tahun), bisa digabung bersama keluarga.",
+        },
+      ];
+
+      const DEFAULT_STATE = {
+        animalPrices: {
+          kambing: 2900000,
+          sapi: 3000000,
+        },
+        editingAnimalPriceId: null,
+        editingAccountId: null,
+        editingTxId: null,
+        targetDate: "2027-05-17",
+        chartAnimalFilter: "all",
+        listAnimalFilter: "all",
+        accounts: [
+          {
+            id: "acc-1",
+            name: "H. Budi Santoso",
+            animal: "sapi",
+            target: 3000000,
+            saved: 1650000,
+          },
+          {
+            id: "acc-2",
+            name: "Siti Aminah",
+            animal: "sapi",
+            target: 3000000,
+            saved: 3000000,
+          },
+          {
+            id: "acc-3",
+            name: "Rizky Pratama",
+            animal: "kambing",
+            target: 2900000,
+            saved: 1250000,
+          },
+          {
+            id: "acc-4",
+            name: "Nadia Putri",
+            animal: "kambing",
+            target: 2900000,
+            saved: 800000,
+          },
+          {
+            id: "acc-5",
+            name: "Ahmad Fauzi",
+            animal: "sapi",
+            target: 3000000,
+            saved: 1000000,
+          },
+        ],
+        transactions: [
+          {
+            id: "tx-1",
+            accountId: "acc-2",
+            sender: "Siti Aminah",
+            animal: "sapi",
+            amount: 1500000,
+            date: "2026-08-15",
+            method: "Transfer Bank",
+            note: "Setoran awal qurban sapi",
+          },
+          {
+            id: "tx-2",
+            accountId: "acc-1",
+            sender: "H. Budi Santoso",
+            animal: "sapi",
+            amount: 900000,
+            date: "2026-09-05",
+            method: "Transfer Bank",
+            note: "Tabungan qurban sapi",
+          },
+          {
+            id: "tx-3",
+            accountId: "acc-2",
+            sender: "Siti Aminah",
+            animal: "sapi",
+            amount: 1500000,
+            date: "2026-09-24",
+            method: "Transfer Bank",
+            note: "Pelunasan slot sapi",
+          },
+          {
+            id: "tx-4",
+            accountId: "acc-3",
+            sender: "Rizky Pratama",
+            animal: "kambing",
+            amount: 750000,
+            date: "2026-10-10",
+            method: "E-Wallet / QRIS",
+            note: "Setoran awal kambing",
+          },
+          {
+            id: "tx-5",
+            accountId: "acc-4",
+            sender: "Nadia Putri",
+            animal: "kambing",
+            amount: 800000,
+            date: "2026-10-28",
+            method: "Setor Tunai",
+            note: "Tabungan kambing pribadi",
+          },
+          {
+            id: "tx-6",
+            accountId: "acc-1",
+            sender: "H. Budi Santoso",
+            animal: "sapi",
+            amount: 750000,
+            date: "2026-11-12",
+            method: "Transfer Bank",
+            note: "Setoran rutin November",
+          },
+          {
+            id: "tx-7",
+            accountId: "acc-5",
+            sender: "Ahmad Fauzi",
+            animal: "sapi",
+            amount: 1000000,
+            date: "2026-11-26",
+            method: "E-Wallet / QRIS",
+            note: "Setoran qurban sapi",
+          },
+          {
+            id: "tx-8",
+            accountId: "acc-3",
+            sender: "Rizky Pratama",
+            animal: "kambing",
+            amount: 500000,
+            date: "2026-12-03",
+            method: "Transfer Bank",
+            note: "Tabungan Jumat",
+          },
+        ],
+      };
+
+      let appState = {};
+      let countdownInterval = null;
+      let currentPlanAmounts = { daily: 0, weekly: 0, monthly: 0 };
+
+      // ==================== 2. UTILITAS FORMAT & PENYIMPANAN ====================
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatRupiah(number) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        }).format(Math.round(Number(number) || 0));
+      }
+
+      function formatCompactRupiah(number) {
+        const val = Number(number) || 0;
+        if (val >= 1000000) {
+          const jt = val / 1000000;
+          return "Rp " + (Number.isInteger(jt) ? jt : jt.toFixed(1).replace(".", ",")) + " jt";
+        }
+        if (val >= 1000) {
+          return "Rp " + Math.round(val / 1000) + " rb";
+        }
+        return "Rp " + val;
+      }
+
+      function formatDateIndo(dateStr) {
+        if (!dateStr) return "-";
+        const d = new Date(dateStr + "T00:00:00");
+        if (Number.isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            appState = {
+              ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+              ...parsed,
+              animalPrices: {
+                ...DEFAULT_STATE.animalPrices,
+                ...(parsed.animalPrices || {}),
+              },
+              editingAnimalPriceId: null,
+              editingAccountId: null,
+              editingTxId: null,
+            };
+          } else {
+            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+          }
+        } catch (e) {
+          console.error("Gagal memuat localStorage:", e);
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          const toSave = {
+            ...appState,
+            editingAnimalPriceId: null,
+            editingAccountId: null,
+            editingTxId: null,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (e) {
+          console.error("Gagal menyimpan ke localStorage:", e);
+        }
+      }
+
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+
+        const colors =
+          type === "success"
+            ? "bg-emerald-900 text-white border-emerald-600"
+            : type === "warning"
+              ? "bg-amber-600 text-white border-amber-400"
+              : "bg-rose-700 text-white border-rose-500";
+
+        const icon =
+          type === "success"
+            ? "fa-circle-check text-gold-400"
+            : type === "warning"
+              ? "fa-triangle-exclamation text-white"
+              : "fa-circle-xmark text-white";
+
+        toast.className = `${colors} border px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold transform transition-all duration-300 translate-x-full opacity-0 pointer-events-auto max-w-sm`;
+        toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove("translate-x-full", "opacity-0");
+        });
+
+        setTimeout(() => {
+          toast.classList.add("translate-x-full", "opacity-0");
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function showConfirmModal(title, message, onConfirmCallback) {
+        const modal = document.getElementById("confirm-modal");
+        const box = document.getElementById("confirm-modal-box");
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        requestAnimationFrame(() => {
+          box.classList.remove("scale-95", "opacity-0");
+          box.classList.add("scale-100", "opacity-100");
+        });
+
+        const closeModal = () => {
+          box.classList.remove("scale-100", "opacity-100");
+          box.classList.add("scale-95", "opacity-0");
+          setTimeout(() => {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+          }, 200);
+        };
+
+        document.getElementById("confirm-cancel-btn").onclick = closeModal;
+        document.getElementById("confirm-ok-btn").onclick = () => {
+          closeModal();
+          onConfirmCallback();
+        };
+      }
+
+      // ==================== 3. COUNTDOWN TIMER IDUL ADHA ====================
+      function startCountdown() {
+        if (countdownInterval) clearInterval(countdownInterval);
+
+        const dateLabel = document.getElementById("countdown-date-label");
+        if (dateLabel) {
+          dateLabel.textContent = `Estimasi Idul Adha (${formatDateIndo(appState.targetDate)})`;
+        }
+
+        function updateTimer() {
+          const targetTime = new Date(
+            appState.targetDate + "T06:00:00",
+          ).getTime();
+          const now = new Date().getTime();
+          const diff = targetTime - now;
+
+          if (Number.isNaN(diff) || diff <= 0) {
+            document.getElementById("cd-days").textContent = "00";
+            document.getElementById("cd-hours").textContent = "00";
+            document.getElementById("cd-minutes").textContent = "00";
+            document.getElementById("cd-seconds").textContent = "00";
+            return;
+          }
+
+          const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hours = Math.floor(
+            (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+          );
+          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+          document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+          document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+          document.getElementById("cd-minutes").textContent = String(minutes).padStart(2, "0");
+          document.getElementById("cd-seconds").textContent = String(seconds).padStart(2, "0");
+        }
+
+        updateTimer();
+        countdownInterval = setInterval(updateTimer, 1000);
+      }
+
+      function updateTargetDate(newDate) {
+        if (!newDate) return;
+        appState.targetDate = newDate;
+        saveState();
+        startCountdown();
+        updateAllSummaryAndCalc();
+        renderAccountsGrid();
+        showToast("Tanggal estimasi Idul Adha diperbarui!");
+      }
+
+      function getDaysRemaining() {
+        const now = new Date();
+        const targetDateObj = new Date(appState.targetDate + "T06:00:00");
+        const diffTime = Math.max(0, targetDateObj - now);
+        return Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+      }
+
+      // ==================== 4. PILIHAN & HARGA HEWAN (KAMBING & SAPI SAJA) ====================
+      function renderAnimalCards() {
+        const container = document.getElementById("animal-cards-container");
+        container.innerHTML = "";
+
+        ANIMAL_OPTIONS.forEach((animal) => {
+          const isEditing = appState.editingAnimalPriceId === animal.id;
+          const currentPrice =
+            Number(appState.animalPrices[animal.id]) || animal.defaultPrice;
+          const count = (appState.accounts || []).filter(
+            (a) => a.animal === animal.id,
+          ).length;
+
+          const card = document.createElement("div");
+          card.className =
+            "rounded-3xl p-6 bg-white text-slate-800 border-2 border-emerald-200/80 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex flex-col justify-between";
+
+          const editSection = isEditing
+            ? `
+              <div class="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  Patokan Harga ${escapeHtml(animal.name)} (Rp)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <div class="relative flex-1">
+                    <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-500">Rp</span>
+                    <input type="number" id="inline-animal-price-${animal.id}" value="${currentPrice}" min="100000" step="50000"
+                      onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveAnimalPrice('${animal.id}'); }"
+                      class="w-full pl-9 pr-3 py-2 rounded-xl text-sm font-extrabold bg-slate-50 text-slate-900 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="saveAnimalPrice('${animal.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">Simpan</button>
+                    <button type="button" onclick="cancelAnimalPriceEdit()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">Batal</button>
+                  </div>
+                </div>
+              </div>
+            `
+            : `
+              <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="block text-[11px] font-medium text-slate-400">Patokan Harga Per Peserta</span>
+                  <span class="font-extrabold text-xl sm:text-2xl text-emerald-800">${formatRupiah(currentPrice)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="startAnimalPriceEdit('${animal.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    Ubah Nominal
+                  </button>
+                  <button type="button" onclick="quickSelectForNewAccount('${animal.id}')" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+                    + Tambah ${escapeHtml(animal.name)}
+                  </button>
+                </div>
+              </div>
+            `;
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${
+                  animal.id === "kambing"
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-gold-50 text-gold-700 border border-gold-200"
+                }">${escapeHtml(animal.badge)} • ${count} Peserta</span>
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl ${
+                  animal.id === "kambing"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-gold-50 text-gold-600"
+                }">
+                  ${animal.emoji}
+                </div>
+              </div>
+              <h3 class="font-extrabold text-xl text-slate-900">${escapeHtml(animal.name)}</h3>
+              <p class="text-xs font-semibold mt-1 flex items-center gap-1.5 text-emerald-700">
+                <i class="fa-solid fa-scale-balanced"></i>
+                ${escapeHtml(animal.weight)}
+              </p>
+              <p class="text-xs sm:text-sm mt-3 leading-relaxed text-slate-600">${escapeHtml(animal.desc)}</p>
+            </div>
+            ${editSection}
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function startAnimalPriceEdit(animalId) {
+        appState.editingAnimalPriceId = animalId;
+        renderAnimalCards();
+        setTimeout(() => {
+          const inp = document.getElementById(`inline-animal-price-${animalId}`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }, 40);
+      }
+
+      function cancelAnimalPriceEdit() {
+        appState.editingAnimalPriceId = null;
+        renderAnimalCards();
+      }
+
+      function saveAnimalPrice(animalId) {
+        const inp = document.getElementById(`inline-animal-price-${animalId}`);
+        if (!inp) return;
+        const newPrice = Number(inp.value);
+        if (!newPrice || newPrice < 100000) {
+          showToast("Masukkan nominal minimal Rp 100.000", "error");
+          return;
+        }
+        appState.animalPrices[animalId] = newPrice;
+        appState.editingAnimalPriceId = null;
+        saveState();
+        renderAnimalCards();
+        syncNewAccountPrice(document.getElementById("acc-animal").value);
+        showToast(
+          `Patokan harga ${animalId === "kambing" ? "Kambing" : "Sapi"} diperbarui ke ${formatRupiah(newPrice)}.`,
+        );
+      }
+
+      function quickSelectForNewAccount(animalId) {
+        const select = document.getElementById("acc-animal");
+        if (select) {
+          select.value = animalId;
+          syncNewAccountPrice(animalId);
+        }
+        const nameInput = document.getElementById("acc-name");
+        if (nameInput) {
+          nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => nameInput.focus(), 300);
+        }
+      }
+
+      // ==================== 5. RINGKASAN GABUNGAN & KALKULATOR ====================
+      function updateAllSummaryAndCalc() {
+        const accounts = appState.accounts || [];
+        const totalSaved = accounts.reduce(
+          (sum, a) => sum + (Number(a.saved) || 0),
+          0,
+        );
+        const totalTarget = accounts.reduce(
+          (sum, a) => sum + (Number(a.target) || 0),
+          0,
+        );
+        const remaining = Math.max(0, totalTarget - totalSaved);
+        const pct =
+          totalTarget > 0 ? Math.min(100, (totalSaved / totalTarget) * 100) : 0;
+
+        const kambingAccs = accounts.filter((a) => a.animal === "kambing");
+        const sapiAccs = accounts.filter((a) => a.animal === "sapi");
+        const kambingSaved = kambingAccs.reduce(
+          (s, a) => s + (Number(a.saved) || 0),
+          0,
+        );
+        const sapiSaved = sapiAccs.reduce(
+          (s, a) => s + (Number(a.saved) || 0),
+          0,
+        );
+
+        document.getElementById("hero-total-saved").textContent =
+          formatRupiah(totalSaved);
+        document.getElementById("hero-target-price").textContent =
+          formatRupiah(totalTarget);
+        document.getElementById("hero-kambing-count").textContent =
+          kambingAccs.length;
+        document.getElementById("hero-kambing-total").textContent =
+          formatRupiah(kambingSaved);
+        document.getElementById("hero-sapi-count").textContent = sapiAccs.length;
+        document.getElementById("hero-sapi-total").textContent =
+          formatRupiah(sapiSaved);
+        document.getElementById("hero-progress-pct").textContent =
+          `${pct.toFixed(1)}% Tercapai`;
+
+        const remEl = document.getElementById("hero-remaining-text");
+        if (remaining === 0 && totalTarget > 0) {
+          remEl.textContent = "Alhamdulillah, Semua Lunas!";
+          remEl.className = "text-emerald-600 font-extrabold";
+        } else {
+          remEl.textContent = `Kurang ${formatRupiah(remaining)}`;
+          remEl.className = "text-amber-600";
+        }
+        document.getElementById("hero-progress-bar").style.width = `${pct}%`;
+
+        // Kalkulator otomatis gabungan
+        const daysLeft = getDaysRemaining();
+        const weeksLeft = Math.max(1, Math.ceil(daysLeft / 7));
+        const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30));
+
+        document.getElementById("calc-remaining-label").textContent =
+          formatRupiah(remaining);
+        document.getElementById("calc-days-left-label").textContent =
+          `${daysLeft} hari`;
+
+        const statusBadge = document.getElementById("calc-status-badge");
+        if (remaining === 0 && totalTarget > 0) {
+          statusBadge.textContent = "Target Gabungan Lunas (100%)";
+          statusBadge.className = "font-bold text-sm text-emerald-300";
+        } else {
+          statusBadge.textContent = "Menabung Kambing & Sapi";
+          statusBadge.className = "font-bold text-sm text-gold-400";
+        }
+
+        const dailyAmt =
+          remaining > 0 ? Math.ceil(remaining / daysLeft / 500) * 500 : 0;
+        const weeklyAmt =
+          remaining > 0 ? Math.ceil(remaining / weeksLeft / 1000) * 1000 : 0;
+        const monthlyAmt =
+          remaining > 0 ? Math.ceil(remaining / monthsLeft / 5000) * 5000 : 0;
+
+        currentPlanAmounts = {
+          daily: dailyAmt,
+          weekly: weeklyAmt,
+          monthly: monthlyAmt,
+        };
+
+        document.getElementById("plan-daily").textContent =
+          formatRupiah(dailyAmt);
+        document.getElementById("plan-days-count").textContent = daysLeft;
+        document.getElementById("plan-weekly").textContent =
+          formatRupiah(weeklyAmt);
+        document.getElementById("plan-weeks-count").textContent = weeksLeft;
+        document.getElementById("plan-monthly").textContent =
+          formatRupiah(monthlyAmt);
+        document.getElementById("plan-months-count").textContent = monthsLeft;
+
+        renderStockLineChart();
+      }
+
+      function quickFillDeposit(type) {
+        const amount = currentPlanAmounts[type];
+        if (amount <= 0) {
+          showToast("Target tabungan gabungan sudah terpenuhi!", "success");
+          return;
+        }
+        const input = document.getElementById("deposit-amount");
+        input.value = amount;
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        input.focus();
+        showToast(`Nominal ${formatRupiah(amount)} dimasukkan ke form setoran.`);
+      }
+
+      function setDepositAmount(val) {
+        document.getElementById("deposit-amount").value = val;
+      }
+
+      function focusDepositInput() {
+        setTimeout(() => {
+          document.getElementById("deposit-sender").focus();
+        }, 300);
+      }
+
+      function copyBankAccount() {
+        const accNum = document
+          .getElementById("bank-account-number")
+          .textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(accNum)
+            .then(() => showToast(`Nomor rekening ${accNum} berhasil disalin!`))
+            .catch(() => fallbackCopyText(accNum));
+        } else {
+          fallbackCopyText(accNum);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        const tempInput = document.createElement("input");
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          showToast(`Nomor rekening ${text} berhasil disalin!`);
+        } catch (err) {
+          showToast("Gagal menyalin nomor rekening.", "error");
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      // ==================== 6. GRAFIK GARIS ALA HARGA SAHAM (STOCK LINE CHART) ====================
+      function setChartAnimalFilter(filter) {
+        appState.chartAnimalFilter = filter;
+        saveState();
+        renderStockLineChart();
+      }
+
+      function updateChartFilterButtons() {
+        const map = {
+          all: document.getElementById("chart-filter-all"),
+          kambing: document.getElementById("chart-filter-kambing"),
+          sapi: document.getElementById("chart-filter-sapi"),
+        };
+        Object.keys(map).forEach((k) => {
+          const btn = map[k];
+          if (!btn) return;
+          btn.className =
+            appState.chartAnimalFilter === k
+              ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white transition"
+              : "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 transition";
+        });
+      }
+
+      function renderStockLineChart() {
+        updateChartFilterButtons();
+        const container = document.getElementById("chart-container");
+        if (!container) return;
+
+        const filter = appState.chartAnimalFilter || "all";
+        const filteredTx = [...appState.transactions]
+          .filter((tx) => filter === "all" || tx.animal === filter)
+          .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        const relevantAccounts = (appState.accounts || []).filter(
+          (a) => filter === "all" || a.animal === filter,
+        );
+        const totalTarget = relevantAccounts.reduce(
+          (s, a) => s + (Number(a.target) || 0),
+          0,
+        );
+
+        // Bangun seri data kumulatif titik per transaksi (seperti pergerakan harga saham)
+        const series = [];
+        let running = 0;
+
+        if (filteredTx.length === 0) {
+          series.push({
+            dateLabel: "Awal",
+            fullDate: "Belum ada transaksi",
+            sender: "-",
+            animal: filter === "all" ? "gabungan" : filter,
+            delta: 0,
+            value: 0,
+          });
+        } else {
+          // Titik awal 0 sebelum transaksi pertama agar garis naik terlihat seperti grafik saham
+          series.push({
+            dateLabel: "Start",
+            fullDate: "Saldo Awal",
+            sender: "Pembukaan",
+            animal: filter,
+            delta: 0,
+            value: 0,
+          });
+          filteredTx.forEach((tx) => {
+            const amt = Number(tx.amount) || 0;
+            running += amt;
+            series.push({
+              dateLabel: formatDateIndo(tx.date).replace(/\s20(\d{2})$/, " '$1"),
+              fullDate: formatDateIndo(tx.date),
+              sender: tx.sender || "Penyetor",
+              animal: tx.animal || "kambing",
+              delta: amt,
+              value: running,
+            });
+          });
+        }
+
+        // Update Header Ticker Harga Saham
+        const latest = series[series.length - 1];
+        const prev = series.length > 1 ? series[series.length - 2] : latest;
+        const lastDelta = latest.delta || 0;
+        const pctTarget =
+          totalTarget > 0 ? ((latest.value / totalTarget) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("stock-current-value").textContent =
+          formatRupiah(latest.value);
+        document.getElementById("stock-change-badge").textContent =
+          `▲ +${formatCompactRupiah(lastDelta)} (${pctTarget}% dari target)`;
+
+        // Dimensi SVG
+        const w = 680;
+        const h = 255;
+        const padL = 16;
+        const padR = 78; // Sumbu Y di kanan ala grafik saham TradingView
+        const padT = 22;
+        const padB = 34;
+        const chartW = w - padL - padR;
+        const chartH = h - padT - padB;
+
+        const maxValRaw = Math.max(latest.value, totalTarget * 0.4, 500000);
+        const maxY = Math.ceil((maxValRaw * 1.15) / 500000) * 500000;
+        const minY = 0;
+
+        const xFor = (idx) =>
+          series.length <= 1
+            ? padL + chartW / 2
+            : padL + (idx / (series.length - 1)) * chartW;
+        const yFor = (val) =>
+          padT + chartH - ((val - minY) / Math.max(1, maxY - minY)) * chartH;
+
+        // Grid horizontal & label harga di kanan
+        let gridSvg = "";
+        for (let i = 0; i <= 4; i++) {
+          const val = (maxY / 4) * i;
+          const y = yFor(val);
+          gridSvg += `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="${w - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="10.5" font-weight="600" fill="#64748b">${escapeHtml(formatCompactRupiah(val))}</text>
+          `;
+        }
+
+        const coords = series.map((pt, idx) => ({
+          ...pt,
+          x: xFor(idx),
+          y: yFor(pt.value),
+        }));
+
+        const linePath = coords
+          .map((c, idx) => `${idx === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+          .join(" ");
+
+        const areaPath =
+          coords.length > 1
+            ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + chartH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + chartH).toFixed(1)} Z`
+            : "";
+
+        // Label sumbu X (tampilkan maks 6 label agar rapi)
+        const step = Math.max(1, Math.ceil(coords.length / 6));
+        const xLabelsSvg = coords
+          .map((c, idx) => {
+            if (idx !== 0 && idx !== coords.length - 1 && idx % step !== 0) return "";
+            return `<text x="${c.x.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b">${escapeHtml(c.dateLabel)}</text>`;
+          })
+          .join("");
+
+        const lastPt = coords[coords.length - 1];
+
+        container.innerHTML = `
+          <div class="stock-tooltip" id="stock-tooltip" style="opacity:0;"></div>
+          <svg id="stock-svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;display:block;cursor:crosshair;" role="img" aria-label="Grafik Garis Saldo Tabungan Ala Harga Saham">
+            <defs>
+              <linearGradient id="stockAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.34" />
+                <stop offset="85%" stop-color="#10b981" stop-opacity="0.03" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            ${gridSvg}
+
+            <!-- Area & Line Harga Saham -->
+            ${coords.length > 1 ? `<path d="${areaPath}" fill="url(#stockAreaGrad)" />` : ""}
+            ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#059669" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />` : ""}
+
+            <!-- Garis Harga Terakhir (Dashed Horizontal) & Pill di Sumbu Kanan -->
+            <line x1="${padL}" y1="${lastPt.y.toFixed(1)}" x2="${w - padR}" y2="${lastPt.y.toFixed(1)}" stroke="#10b981" stroke-width="1" stroke-dasharray="4 4" opacity="0.65" />
+            <rect x="${w - padR + 4}" y="${(lastPt.y - 10).toFixed(1)}" width="70" height="20" rx="6" fill="#059669" />
+            <text x="${w - padR + 39}" y="${(lastPt.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${escapeHtml(formatCompactRupiah(lastPt.value))}</text>
+
+            <!-- Crosshair Interaktif (Hidden by default) -->
+            <line id="crosshair-v" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4 3" opacity="0" />
+            <line id="crosshair-h" x1="${padL}" y1="0" x2="${w - padR}" y2="0" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4 3" opacity="0" />
+            <circle id="crosshair-dot" cx="0" cy="0" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5" opacity="0" />
+
+            <!-- Titik Kecil di Sepanjang Garis -->
+            ${coords
+              .map(
+                (c, i) => `
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${i === coords.length - 1 ? 4.5 : 3}" fill="${i === coords.length - 1 ? "#f59e0b" : "#059669"}" stroke="#ffffff" stroke-width="1.5" />
+            `,
+              )
+              .join("")}
+
+            ${xLabelsSvg}
+          </svg>
+        `;
+
+        // Bind interactive crosshair snapping to nearest point
+        const svg = container.querySelector("#stock-svg");
+        const tooltip = container.querySelector("#stock-tooltip");
+        const chV = container.querySelector("#crosshair-v");
+        const chH = container.querySelector("#crosshair-h");
+        const chDot = container.querySelector("#crosshair-dot");
+
+        if (!svg || !tooltip) return;
+
+        function handleMove(clientX) {
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width) return;
+          const svgX = ((clientX - rect.left) / rect.width) * w;
+
+          let nearest = coords[0];
+          let minDist = Infinity;
+          coords.forEach((c) => {
+            const dist = Math.abs(c.x - svgX);
+            if (dist < minDist) {
+              minDist = dist;
+              nearest = c;
+            }
+          });
+
+          chV.setAttribute("x1", nearest.x.toFixed(1));
+          chV.setAttribute("x2", nearest.x.toFixed(1));
+          chV.setAttribute("opacity", "0.8");
+
+          chH.setAttribute("y1", nearest.y.toFixed(1));
+          chH.setAttribute("y2", nearest.y.toFixed(1));
+          chH.setAttribute("opacity", "0.5");
+
+          chDot.setAttribute("cx", nearest.x.toFixed(1));
+          chDot.setAttribute("cy", nearest.y.toFixed(1));
+          chDot.setAttribute("opacity", "1");
+
+          const animalBadge =
+            nearest.animal === "sapi"
+              ? "🐄 Sapi"
+              : nearest.animal === "kambing"
+                ? "🐐 Kambing"
+                : "Gabungan";
+
+          tooltip.innerHTML = `
+            <div style="font-weight:800;color:#fde68a;">${escapeHtml(nearest.fullDate)}</div>
+            <div>Saldo: <strong>${escapeHtml(formatRupiah(nearest.value))}</strong></div>
+            ${
+              nearest.delta > 0
+                ? `<div style="color:#6ee7b7;">+${escapeHtml(formatRupiah(nearest.delta))} • ${escapeHtml(nearest.sender)} (${animalBadge})</div>`
+                : `<div style="color:#cbd5e1;">Titik Awal</div>`
+            }
+          `;
+
+          const leftPct = (nearest.x / w) * 100;
+          const topPct = (nearest.y / h) * 100;
+          tooltip.style.left = Math.min(82, Math.max(18, leftPct)) + "%";
+          tooltip.style.top = Math.max(12, topPct - 8) + "%";
+          tooltip.style.transform = "translate(-50%, -100%)";
+          tooltip.style.opacity = "1";
+        }
+
+        function handleLeave() {
+          chV.setAttribute("opacity", "0");
+          chH.setAttribute("opacity", "0");
+          chDot.setAttribute("opacity", "0");
+          tooltip.style.opacity = "0";
+        }
+
+        svg.addEventListener("mousemove", (e) => handleMove(e.clientX));
+        svg.addEventListener("touchmove", (e) => {
+          if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
+        });
+        svg.addEventListener("mouseleave", handleLeave);
+      }
+
+      // ==================== 7. TRANSAKSI & EDIT NAMA PENYETOR ====================
+      function renderAccountLinkOptions() {
+        const select = document.getElementById("deposit-account-link");
+        if (!select) return;
+        const currentVal = select.value;
+        select.innerHTML =
+          '<option value="">— Isi Nama Manual / Baru —</option>' +
+          (appState.accounts || [])
+            .map(
+              (acc) =>
+                `<option value="${escapeHtml(acc.id)}">${acc.animal === "sapi" ? "🐄" : "🐐"} ${escapeHtml(acc.name)} (${acc.animal === "sapi" ? "Sapi" : "Kambing"})</option>`,
+            )
+            .join("");
+        if (currentVal) select.value = currentVal;
+      }
+
+      function handleAccountLinkSelect(accountId) {
+        if (!accountId) return;
+        const acc = (appState.accounts || []).find((a) => a.id === accountId);
+        if (acc) {
+          document.getElementById("deposit-sender").value = acc.name;
+          document.getElementById("deposit-animal-type").value = acc.animal;
+        }
+      }
+
+      function recordDeposit({
+        accountId,
+        sender,
+        animal,
+        amount,
+        date,
+        method,
+        note,
+      }) {
+        const cleanDate = date || new Date().toISOString().split("T")[0];
+        let targetAcc = accountId
+          ? (appState.accounts || []).find((a) => a.id === accountId)
+          : (appState.accounts || []).find(
+              (a) =>
+                a.name.toLowerCase() === sender.toLowerCase() &&
+                a.animal === animal,
+            );
+
+        // Jika nama baru belum ada di daftar peserta, otomatis buatkan entri gabungannya
+        if (!targetAcc) {
+          const defaultTarget =
+            Number(appState.animalPrices[animal]) ||
+            (animal === "sapi" ? 3000000 : 2900000);
+          targetAcc = {
+            id: "acc-" + Date.now(),
+            name: sender,
+            animal: animal || "kambing",
+            target: defaultTarget,
+            saved: 0,
+          };
+          appState.accounts.push(targetAcc);
+        }
+
+        targetAcc.saved = (Number(targetAcc.saved) || 0) + Number(amount);
+
+        const newTx = {
+          id: "tx-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          accountId: targetAcc.id,
+          sender: targetAcc.name,
+          animal: targetAcc.animal,
+          amount: Number(amount),
+          date: cleanDate,
+          method: method || "Transfer Bank",
+          note: note || `Setoran tabungan ${targetAcc.animal}`,
+        };
+
+        appState.transactions.push(newTx);
+        appState.transactions.sort(
+          (a, b) => new Date(b.date) - new Date(a.date),
+        );
+      }
+
+      function handleAddDeposit(e) {
+        e.preventDefault();
+        const accountId = document.getElementById("deposit-account-link").value;
+        const sender = document.getElementById("deposit-sender").value.trim();
+        const animal = document.getElementById("deposit-animal-type").value;
+        const amount = Number(document.getElementById("deposit-amount").value);
+        const date = document.getElementById("deposit-date").value;
+        const method = document.getElementById("deposit-method").value;
+        const note = document.getElementById("deposit-note").value.trim();
+
+        if (!sender) {
+          showToast("Nama penyetor wajib diisi!", "error");
+          document.getElementById("deposit-sender").focus();
+          return;
+        }
+        if (!amount || amount < 1000) {
+          showToast("Nominal setoran minimal Rp 1.000", "error");
+          return;
+        }
+
+        recordDeposit({
+          accountId,
+          sender,
+          animal,
+          amount,
+          date,
+          method,
+          note,
+        });
+
+        saveState();
+        renderAllViews();
+
+        document.getElementById("deposit-amount").value = "";
+        document.getElementById("deposit-note").value = "";
+        showToast(
+          `Setoran ${sender} (${animal === "sapi" ? "Sapi" : "Kambing"}) sebesar ${formatRupiah(amount)} berhasil dicatat!`,
+        );
+      }
+
+      function startEditTxName(txId) {
+        appState.editingTxId = txId;
+        renderTransactions();
+        setTimeout(() => {
+          const inp = document.getElementById(`edit-tx-name-${txId}`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }, 40);
+      }
+
+      function cancelEditTxName() {
+        appState.editingTxId = null;
+        renderTransactions();
+      }
+
+      function saveEditTxName(txId) {
+        const inp = document.getElementById(`edit-tx-name-${txId}`);
+        if (!inp) return;
+        const newName = inp.value.trim();
+        if (!newName) {
+          showToast("Nama penyetor tidak boleh kosong!", "error");
+          return;
+        }
+        const tx = appState.transactions.find((item) => item.id === txId);
+        if (tx) {
+          tx.sender = newName;
+          // Sinkronkan juga ke kartu peserta jika terhubung
+          if (tx.accountId) {
+            const acc = appState.accounts.find((a) => a.id === tx.accountId);
+            if (acc) acc.name = newName;
+          }
+        }
+        appState.editingTxId = null;
+        saveState();
+        renderAllViews();
+        showToast(`Nama penyetor diubah menjadi "${newName}".`);
+      }
+
+      function deleteTransaction(id) {
+        showConfirmModal(
+          "Hapus Riwayat Setoran",
+          "Apakah Anda yakin ingin menghapus catatan setoran ini? Saldo peserta akan disesuaikan kembali.",
+          () => {
+            const targetTx = appState.transactions.find((tx) => tx.id === id);
+            if (targetTx && targetTx.accountId) {
+              const acc = appState.accounts.find(
+                (a) => a.id === targetTx.accountId,
+              );
+              if (acc) {
+                acc.saved = Math.max(
+                  0,
+                  (Number(acc.saved) || 0) - Number(targetTx.amount),
+                );
+              }
+            }
+            appState.transactions = appState.transactions.filter(
+              (tx) => tx.id !== id,
+            );
+            saveState();
+            renderAllViews();
+            showToast("Riwayat setoran telah dihapus.", "warning");
+          },
+        );
+      }
+
+      function renderTransactions() {
+        const tbody = document.getElementById("transaction-list-body");
+        const filterMethod = document.getElementById("filter-method").value;
+        const filterAnimal = document.getElementById("filter-tx-animal").value;
+        const searchKeyword = (
+          document.getElementById("search-sender").value || ""
+        )
+          .trim()
+          .toLowerCase();
+
+        const filtered = appState.transactions.filter((tx) => {
+          const matchMethod =
+            filterMethod === "ALL" || tx.method === filterMethod;
+          const matchAnimal =
+            filterAnimal === "ALL" || tx.animal === filterAnimal;
+          const senderName = (tx.sender || "").toLowerCase();
+          const matchSender =
+            !searchKeyword || senderName.includes(searchKeyword);
+          return matchMethod && matchAnimal && matchSender;
+        });
+
+        document.getElementById("tx-count").textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-10 text-center text-slate-400">
+                <i class="fa-regular fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+                Belum ada catatan setoran yang sesuai filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((tx) => {
+            const isEditing = appState.editingTxId === tx.id;
+            const senderDisplay = tx.sender || "Penyetor";
+            const animalBadge =
+              tx.animal === "sapi"
+                ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border bg-gold-50 text-gold-700 border-gold-200">🐄 Sapi</span>'
+                : '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200">🐐 Kambing</span>';
+
+            const nameCell = isEditing
+              ? `
+                <div class="flex items-center gap-1">
+                  <input type="text" id="edit-tx-name-${escapeHtml(tx.id)}" value="${escapeHtml(senderDisplay)}"
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveEditTxName('${escapeHtml(tx.id)}'); } else if(event.key==='Escape'){ cancelEditTxName(); }"
+                    class="w-32 px-2 py-1 text-xs font-bold border border-emerald-500 rounded-lg focus:outline-none">
+                  <button type="button" onclick="saveEditTxName('${escapeHtml(tx.id)}')" class="px-2 py-1 bg-emerald-700 text-white rounded-lg text-[10px] font-bold">OK</button>
+                  <button type="button" onclick="cancelEditTxName()" class="px-1.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-bold">✕</button>
+                </div>
+              `
+              : `
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                    ${escapeHtml(senderDisplay.charAt(0).toUpperCase())}
+                  </span>
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(senderDisplay)}</span>
+                </div>
+              `;
+
+            return `
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3 px-3 whitespace-nowrap text-xs font-semibold text-slate-600">
+                  ${formatDateIndo(tx.date)}
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap">${nameCell}</td>
+                <td class="py-3 px-3">
+                  <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                    ${animalBadge}
+                    <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(tx.method)}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 font-medium">${escapeHtml(tx.note || "")}</p>
+                </td>
+                <td class="py-3 px-3 text-right whitespace-nowrap font-extrabold text-emerald-700">
+                  +${formatRupiah(tx.amount)}
+                </td>
+                <td class="py-3 px-2 text-center whitespace-nowrap no-print">
+                  <button type="button" onclick="startEditTxName('${escapeHtml(tx.id)}')" title="Edit Nama Penyetor" class="w-7 h-7 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition">
+                    <i class="fa-solid fa-pen text-xs"></i>
+                  </button>
+                  <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}')" title="Hapus Setoran" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      // ==================== 8. DAFTAR TABUNGAN GABUNGAN (KAMBING & SAPI + EDIT NAMA) ====================
+      function syncNewAccountPrice(animal) {
+        const price =
+          Number(appState.animalPrices[animal]) ||
+          (animal === "sapi" ? 3000000 : 2900000);
+        const targetInp = document.getElementById("acc-target");
+        if (targetInp) targetInp.value = price;
+      }
+
+      function handleAddAccount(e) {
+        e.preventDefault();
+        const name = document.getElementById("acc-name").value.trim();
+        const animal = document.getElementById("acc-animal").value;
+        const target = Number(document.getElementById("acc-target").value);
+
+        if (!name) return;
+        if (!target || target < 100000) {
+          showToast("Target minimal Rp 100.000", "error");
+          return;
+        }
+
+        appState.accounts.push({
+          id: "acc-" + Date.now(),
+          name,
+          animal: animal === "sapi" ? "sapi" : "kambing",
+          target,
+          saved: 0,
+        });
+
+        saveState();
+        renderAllViews();
+        document.getElementById("acc-name").value = "";
+        showToast(
+          `Peserta ${name} (${animal === "sapi" ? "Sapi" : "Kambing"}) berhasil ditambahkan!`,
+        );
+      }
+
+      function setListAnimalFilter(filter) {
+        appState.listAnimalFilter = filter;
+        saveState();
+        renderAccountsGrid();
+      }
+
+      function startEditAccountName(accountId) {
+        appState.editingAccountId = accountId;
+        renderAccountsGrid();
+        setTimeout(() => {
+          const inp = document.getElementById(`edit-acc-name-${accountId}`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }, 40);
+      }
+
+      function cancelEditAccountName() {
+        appState.editingAccountId = null;
+        renderAccountsGrid();
+      }
+
+      function saveEditAccountName(accountId) {
+        const nameInp = document.getElementById(`edit-acc-name-${accountId}`);
+        const animalSel = document.getElementById(`edit-acc-animal-${accountId}`);
+        if (!nameInp) return;
+
+        const newName = nameInp.value.trim();
+        const newAnimal = animalSel ? animalSel.value : null;
+        if (!newName) {
+          showToast("Nama peserta tidak boleh kosong!", "error");
+          return;
+        }
+
+        const acc = appState.accounts.find((a) => a.id === accountId);
+        if (acc) {
+          acc.name = newName;
+          if (newAnimal === "kambing" || newAnimal === "sapi") {
+            acc.animal = newAnimal;
+          }
+          // Sinkronkan nama & jenis hewan di riwayat transaksi milik peserta ini
+          appState.transactions.forEach((tx) => {
+            if (tx.accountId === acc.id) {
+              tx.sender = acc.name;
+              tx.animal = acc.animal;
+            }
+          });
+        }
+
+        appState.editingAccountId = null;
+        saveState();
+        renderAllViews();
+        showToast(`Data peserta "${newName}" berhasil diperbarui.`);
+      }
+
+      function quickAddAccountSaving(accountId, amountOrMode) {
+        const acc = appState.accounts.find((a) => a.id === accountId);
+        if (!acc) return;
+
+        let addAmount = 0;
+        if (amountOrMode === "LUNAS") {
+          addAmount = Math.max(0, Number(acc.target) - Number(acc.saved));
+          if (addAmount <= 0) {
+            showToast(`Tabungan ${acc.name} sudah lunas!`);
+            return;
+          }
+        } else {
+          addAmount = Number(amountOrMode) || 0;
+        }
+
+        recordDeposit({
+          accountId: acc.id,
+          sender: acc.name,
+          animal: acc.animal,
+          amount: addAmount,
+          date: new Date().toISOString().split("T")[0],
+          method: "Transfer Bank",
+          note: `Setoran ${acc.animal === "sapi" ? "Sapi" : "Kambing"}`,
+        });
+
+        saveState();
+        renderAllViews();
+        showToast(
+          `Setoran ${formatRupiah(addAmount)} untuk ${acc.name} berhasil dicatat!`,
+        );
+      }
+
+      function openAccountDepositModal(accountId) {
+        const acc = appState.accounts.find((a) => a.id === accountId);
+        if (!acc) return;
+
+        const remaining = Math.max(0, Number(acc.target) - Number(acc.saved));
+        document.getElementById("am-account-id").value = acc.id;
+        document.getElementById("am-target-name").textContent =
+          `${acc.name} • ${acc.animal === "sapi" ? "🐄 Sapi" : "🐐 Kambing"}`;
+        document.getElementById("am-amount").value =
+          remaining > 0 ? Math.min(250000, remaining) : 100000;
+        document.getElementById("am-date").value = new Date()
+          .toISOString()
+          .split("T")[0];
+        document.getElementById("am-note").value = "";
+
+        const modal = document.getElementById("account-deposit-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => document.getElementById("am-amount").focus(), 50);
+      }
+
+      function closeAccountDepositModal() {
+        const modal = document.getElementById("account-deposit-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function submitAccountDepositModal(e) {
+        e.preventDefault();
+        const accountId = document.getElementById("am-account-id").value;
+        const amount = Number(document.getElementById("am-amount").value);
+        const date = document.getElementById("am-date").value;
+        const method = document.getElementById("am-method").value;
+        const note = document.getElementById("am-note").value.trim();
+
+        const acc = appState.accounts.find((a) => a.id === accountId);
+        if (!acc) return;
+        if (!amount || amount < 1000) {
+          showToast("Nominal setoran minimal Rp 1.000", "error");
+          return;
+        }
+
+        recordDeposit({
+          accountId: acc.id,
+          sender: acc.name,
+          animal: acc.animal,
+          amount,
+          date,
+          method,
+          note: note || `Setoran ${acc.animal === "sapi" ? "Sapi" : "Kambing"}`,
+        });
+
+        saveState();
+        closeAccountDepositModal();
+        renderAllViews();
+        showToast(
+          `Setoran ${formatRupiah(amount)} untuk ${acc.name} berhasil disimpan!`,
+        );
+      }
+
+      function removeAccount(accountId) {
+        const acc = appState.accounts.find((a) => a.id === accountId);
+        if (!acc) return;
+        showConfirmModal(
+          "Hapus Peserta Tabungan",
+          `Hapus tabungan atas nama "${acc.name}"?`,
+          () => {
+            appState.accounts = appState.accounts.filter(
+              (a) => a.id !== accountId,
+            );
+            saveState();
+            renderAllViews();
+            showToast(`Tabungan ${acc.name} dihapus.`, "warning");
+          },
+        );
+      }
+
+      function renderAccountsGrid() {
+        const accounts = appState.accounts || [];
+        const kambingAccs = accounts.filter((a) => a.animal === "kambing");
+        const sapiAccs = accounts.filter((a) => a.animal === "sapi");
+
+        const totalSaved = accounts.reduce((s, a) => s + (Number(a.saved) || 0), 0);
+        const totalTarget = accounts.reduce((s, a) => s + (Number(a.target) || 0), 0);
+        const lunasCount = accounts.filter((a) => a.saved >= a.target).length;
+        const pct = totalTarget > 0 ? Math.min(100, (totalSaved / totalTarget) * 100) : 0;
+
+        document.getElementById("summary-kambing-badge").textContent =
+          `${kambingAccs.length} Orang`;
+        const sapiSlotTarget = Math.max(7, Math.ceil(Math.max(1, sapiAccs.length) / 7) * 7);
+        document.getElementById("summary-sapi-badge").textContent =
+          `${sapiAccs.length} / ${sapiSlotTarget} Slot`;
+
+        document.getElementById("combined-lunas-count").textContent = lunasCount;
+        document.getElementById("combined-total-count").textContent = accounts.length;
+        document.getElementById("combined-collected-total").textContent =
+          formatRupiah(totalSaved);
+        document.getElementById("combined-target-total").textContent =
+          formatRupiah(totalTarget);
+        document.getElementById("combined-progress-bar").style.width = `${pct}%`;
+
+        document.getElementById("count-all").textContent = accounts.length;
+        document.getElementById("count-kambing").textContent = kambingAccs.length;
+        document.getElementById("count-sapi").textContent = sapiAccs.length;
+
+        const filterMap = {
+          all: document.getElementById("list-filter-all"),
+          kambing: document.getElementById("list-filter-kambing"),
+          sapi: document.getElementById("list-filter-sapi"),
+        };
+        Object.keys(filterMap).forEach((k) => {
+          const btn = filterMap[k];
+          if (!btn) return;
+          btn.className =
+            appState.listAnimalFilter === k
+              ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition"
+              : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-800 transition";
+        });
+
+        const filtered = accounts.filter(
+          (a) =>
+            appState.listAnimalFilter === "all" ||
+            a.animal === appState.listAnimalFilter,
+        );
+
+        const daysLeft = getDaysRemaining();
+        const weeksLeft = Math.max(1, Math.ceil(daysLeft / 7));
+        const grid = document.getElementById("accounts-grid");
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center text-slate-400">
+              Belum ada peserta pada kategori ini. Tambahkan melalui form di atas.
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((acc, idx) => {
+            const isEditing = appState.editingAccountId === acc.id;
+            const saved = Number(acc.saved) || 0;
+            const target = Number(acc.target) || 1;
+            const isLunas = saved >= target;
+            const accPct = Math.min(100, (saved / target) * 100);
+            const shortfall = Math.max(0, target - saved);
+            const weeklyNeed = Math.ceil(shortfall / weeksLeft / 1000) * 1000;
+            const isSapi = acc.animal === "sapi";
+
+            const headerContent = isEditing
+              ? `
+                <div class="w-full space-y-2 mb-2">
+                  <input type="text" id="edit-acc-name-${escapeHtml(acc.id)}" value="${escapeHtml(acc.name)}"
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveEditAccountName('${escapeHtml(acc.id)}'); } else if(event.key==='Escape'){ cancelEditAccountName(); }"
+                    class="w-full px-3 py-1.5 text-sm font-bold border border-emerald-500 rounded-xl bg-white focus:outline-none">
+                  <div class="flex items-center gap-1.5">
+                    <select id="edit-acc-animal-${escapeHtml(acc.id)}" class="flex-1 px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                      <option value="kambing" ${acc.animal === "kambing" ? "selected" : ""}>🐐 Kambing</option>
+                      <option value="sapi" ${acc.animal === "sapi" ? "selected" : ""}>🐄 Sapi</option>
+                    </select>
+                    <button type="button" onclick="saveEditAccountName('${escapeHtml(acc.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">Simpan</button>
+                    <button type="button" onclick="cancelEditAccountName()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">Batal</button>
+                  </div>
+                </div>
+              `
+              : `
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-full ${
+                      isLunas
+                        ? "bg-emerald-700 text-white"
+                        : isSapi
+                          ? "bg-gold-100 text-gold-700"
+                          : "bg-emerald-100 text-emerald-800"
+                    } text-xs font-extrabold flex items-center justify-center shrink-0">
+                      ${idx + 1}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <h4 class="font-bold text-sm text-slate-900 leading-tight truncate">${escapeHtml(acc.name)}</h4>
+                        <button type="button" onclick="startEditAccountName('${escapeHtml(acc.id)}')" class="text-slate-400 hover:text-emerald-700 text-xs p-0.5 shrink-0 no-print" title="Edit Nama Peserta">
+                          <i class="fa-solid fa-pen"></i>
+                        </button>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isSapi
+                            ? "bg-gold-50 text-gold-700 border border-gold-200"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        }">
+                          ${isSapi ? "🐄 Sapi" : "🐐 Kambing"}
+                        </span>
+                        <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                          isLunas
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-amber-100 text-amber-800"
+                        }">
+                          ${isLunas ? "Lunas" : "Menabung"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="removeAccount('${escapeHtml(acc.id)}')" class="text-slate-400 hover:text-rose-600 text-xs p-1 no-print" title="Hapus Peserta">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              `;
+
+            return `
+              <div class="rounded-2xl p-5 border transition flex flex-col justify-between ${
+                isLunas
+                  ? "bg-emerald-50/70 border-emerald-300"
+                  : "bg-white border-slate-200 shadow-sm hover:border-emerald-300"
+              }">
+                <div>
+                  ${headerContent}
+                  <div class="mt-2 space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-slate-600">Terkumpul: <strong class="text-slate-900">${formatRupiah(saved)}</strong></span>
+                      <span class="font-bold ${isLunas ? "text-emerald-700" : "text-amber-600"}">${accPct.toFixed(0)}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                      <div class="h-full ${isLunas ? "bg-emerald-600" : "bg-gold-500"} rounded-full transition-all duration-500" style="width: ${accPct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                      <span>Target: ${formatRupiah(target)}</span>
+                      <span>${isLunas ? "Siap Qurban" : "Kurang " + formatRupiah(shortfall)}</span>
+                    </div>
+                    ${
+                      !isLunas
+                        ? `<p class="text-[11px] text-emerald-700 font-semibold">Est. ${formatRupiah(weeklyNeed)} / pekan</p>`
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5 no-print">
+                  ${
+                    !isLunas
+                      ? `
+                    <button type="button" onclick="quickAddAccountSaving('${escapeHtml(acc.id)}', 100000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 text-[11px] font-bold transition">+100rb</button>
+                    <button type="button" onclick="quickAddAccountSaving('${escapeHtml(acc.id)}', 500000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 text-[11px] font-bold transition">+500rb</button>
+                    <button type="button" onclick="openAccountDepositModal('${escapeHtml(acc.id)}')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition">Setor</button>
+                    <button type="button" onclick="quickAddAccountSaving('${escapeHtml(acc.id)}', 'LUNAS')" class="px-2.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-emerald-950 text-[11px] font-extrabold transition">Lunasi</button>
+                  `
+                      : `
+                    <button type="button" onclick="openAccountDepositModal('${escapeHtml(acc.id)}')" class="w-full py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold transition">Tambah Catatan Setoran</button>
+                  `
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // ==================== 9. EKSPOR LAPORAN & RESET DEMO ====================
+      function exportReport() {
+        showToast("Menyiapkan tampilan cetak / PDF laporan tabungan...");
+        setTimeout(() => {
+          window.print();
+        }, 500);
+      }
+
+      function confirmResetDemo() {
+        showConfirmModal(
+          "Reset Data ke Pengaturan Awal",
+          "Semua catatan setoran dan daftar peserta tabungan Kambing & Sapi akan dikembalikan ke data awal. Lanjutkan?",
+          () => {
+            localStorage.removeItem(STORAGE_KEY);
+            loadState();
+            initAppUI();
+            showToast("Data berhasil di-reset ke contoh awal.");
+          },
+        );
+      }
+
+      // ==================== 10. RENDER ALL & INIT ====================
+      function renderAllViews() {
+        renderAnimalCards();
+        renderAccountLinkOptions();
+        renderTransactions();
+        renderAccountsGrid();
+        updateAllSummaryAndCalc();
+      }
+
+      function initAppUI() {
+        const todayStr = new Date().toISOString().split("T")[0];
+        document.getElementById("deposit-date").value = todayStr;
+        document.getElementById("target-date-input").value = appState.targetDate;
+
+        startCountdown();
+        renderAllViews();
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadState();
+        initAppUI();
+      });
+    </script>
+  </body>
+</html>
